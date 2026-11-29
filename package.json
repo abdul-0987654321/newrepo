@@ -1,7 +1,7 @@
 {
-  "name": "ksc-carpets-bot",
+  "name": "leaddesk-demo",
   "version": "1.0.0",
-  "description": "WhatsApp AI lead-qualification bot for KSC Carpets - Baileys + OpenAI + local data store + Google Sheet backup",
+  "description": "LeadDesk - WhatsApp AI lead-qualification agent with dashboard",
   "main": "src/index.js",
   "type": "commonjs",
   "scripts": {

@@ -73,13 +73,22 @@ async function main() {
 
   app.get('/', (req, res) => res.redirect('/dashboard'));
 
+  // The pitch page. Deliberately public - it is shown to people who have no
+  // dashboard login, and it holds nothing private.
+  app.get('/presentation', (req, res) => {
+    res.sendFile(path.join(__dirname, '..', 'public', 'presentation.html'));
+  });
+
   // Keep this public and cheap - it's what an uptime pinger (UptimeRobot etc.)
   // hits every few minutes to stop Render's free tier spinning the app down.
   app.get('/health', (req, res) => {
     const status = getStatusPayload();
     res.json({
       ok: true,
-      business: config.business.name,
+      // The profile, not the raw env var - otherwise the dashboard header
+      // shows whatever this deploy was first set up as instead of the
+      // business the bot is actually answering for.
+      business: business.profile().name,
       whatsapp: status.whatsapp,
       connected: status.connected,
       time: new Date().toISOString(),
@@ -212,7 +221,12 @@ async function main() {
   /* ------------------------- WhatsApp connection ------------------------- */
 
   app.get('/api/status', requireDashboardAuth, (req, res) => {
-    res.json({ ...getStatusPayload(), sheetsQueue: sheets.getStatus(), errorCounts: log.getCounts() });
+    res.json({
+      ...getStatusPayload(),
+      sheetsQueue: sheets.getStatus(),
+      errorCounts: log.getCounts(),
+      whatsappOnly: config.ui.whatsappOnly,
+    });
   });
 
   // Full relink: clears the session locally and in the Sheet, comes back on QR.
@@ -330,9 +344,66 @@ async function main() {
   installShutdownHandler(server);
 
   await store.restoreFromSheetIfNeeded();
+
+  // After the Sheet has loaded, so a profile saved earlier is seen and left
+  // alone. Only ever fills a profile that is still empty.
+  const seeded = business.applyStartupProfile();
+  if (seeded) {
+    log.logInfo('startup', `No business profile was set, so the "${seeded}" one was applied. Change it in Settings.`);
+  }
+
   await authStore.load();
   await startWhatsApp();
   startFollowupScheduler();
+  startKeepAlive();
+}
+
+/**
+ * Render's free plan stops a service after about 15 minutes with no requests,
+ * and the next visitor waits for a cold start - during which WhatsApp is not
+ * connected and the dashboard shows "Reconnecting". A request every few
+ * minutes keeps it up. The ping is to our own /health, so it costs nothing and
+ * touches no one else.
+ *
+ * RENDER_EXTERNAL_URL is set by Render itself. Locally there is no such URL
+ * and nothing to keep awake, so this does nothing.
+ */
+function startKeepAlive() {
+  const base = (process.env.KEEPALIVE_URL || process.env.RENDER_EXTERNAL_URL || '').replace(/\/+$/, '');
+  if (!base) {
+    log.logInfo('keepalive', 'No external URL, so the keepalive is off. This is normal when running locally.');
+    return;
+  }
+  if (process.env.KEEPALIVE === 'off') {
+    log.logInfo('keepalive', 'Turned off by KEEPALIVE=off.');
+    return;
+  }
+
+  const everyMs = Math.max(60, Number(process.env.KEEPALIVE_SECONDS || 240)) * 1000;
+  const url = `${base}/health`;
+
+  // Counted, not logged line by line: a ping every 4 minutes would bury the
+  // Activity log in noise within a day. Only a run of failures is worth saying.
+  let consecutiveFailures = 0;
+
+  const timer = setInterval(async () => {
+    try {
+      const res = await fetch(url, { method: 'GET' });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      if (consecutiveFailures >= 3) {
+        log.logInfo('keepalive', 'Reaching the service again.');
+      }
+      consecutiveFailures = 0;
+    } catch (err) {
+      consecutiveFailures += 1;
+      if (consecutiveFailures === 3) {
+        log.logWarn('keepalive', `Could not reach ${url} three times running (${err.message}). The service may sleep.`);
+      }
+    }
+  }, everyMs);
+
+  timer.unref?.(); // never hold the process open on shutdown
+  log.logInfo('keepalive', `Pinging ${url} every ${Math.round(everyMs / 1000)}s so the service does not sleep.`);
 }
 
 /**

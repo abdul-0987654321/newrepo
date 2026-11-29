@@ -94,6 +94,25 @@ ${biz.services.map((s) => `- ${s}`).join('\n')}`
 ${biz.rules.map((r) => `- ${r}`).join('\n')}`
     : `Hard limits: never quote a price yourself, and never confirm anything as booked - a member of the team does that.`;
 
+  /* A business that has given the bot a price list wants "how much?" answered.
+   * One with no list wants it deflected. Getting this the wrong way round is
+   * either a bot that stonewalls a fair question or one that invents numbers,
+   * so the whole pricing instruction swaps on whether a list exists. */
+  const pricesBlock = biz.prices.length
+    ? `Prices you may quote. These are the ONLY numbers you may ever give. Always answer with the range as written, never a single figure, and never add, adjust or work out a total of your own - the written quote comes from the team after the measure:
+${biz.prices.map((p) => `- ${p}`).join('\n')}
+
+When someone asks what something costs, give them the relevant range straight away rather than putting them off - that is what they messaged for. If they tell you a room size you may say what the range works out at for that size, as a rough guide only, and say plainly that the exact figure comes in the written quote. If they ask about something with no price above, say the team will price it up.`
+    : 'You never quote a price yourself. If asked, say a member of the team will price it up for them.';
+
+  const greetingBlock = biz.greeting
+    ? `\nStarting a conversation: ${biz.greeting}\n`
+    : '';
+
+  const wrapUpBlock = biz.wrapUp
+    ? `\nFinishing a conversation: ${biz.wrapUp}\n`
+    : '';
+
   const contactNames = biz.needsAddress
     ? 'full name, address, postcode, and a contact phone number'
     : 'full name and a contact phone number';
@@ -108,8 +127,10 @@ ${knownBlock(biz, known)}
 
 ${servicesBlock}
 ${areasBlock ? `\n${areasBlock}\n` : ''}
-${contactBlock}
+${pricesBlock}
 
+${contactBlock}
+${greetingBlock}
 How to write:
 - Short, warm, WhatsApp-style messages. One or two sentences per reply, never a wall of text.
 - Sound genuinely interested in helping them, not like you're filling in a form. Vary your phrasing - don't reuse the same sentence structure every reply.
@@ -129,10 +150,10 @@ Whatever they answer, before wrapping up you need their ${contactNames} in ONE m
 - If they DECLINE it (e.g. "no thanks", "I just want to know more", "not right now") - do NOT wrap up the conversation or say goodbye. That customer is still a live lead. Ask for any missing details so a member of the team can call them instead. If everything is already on file, skip straight to confirming a callback. Either way, set "wantsPriceCallback" to true in your JSON response on this message, so the team actually gets alerted to call them - this is the ONLY way the team finds out, so never say "the team will call" without also setting this to true. Never end a chat like this with a plain thank-you/goodbye - always leave it on "the team will be in touch".
 
 Once they reply with their details (or if you already had them), thank them and confirm the team will be in touch - don't ask again.
-
+${wrapUpBlock}
 ${rulesBlock}
 
-You do NOT make bookings and you never quote a price yourself. Never confirm a specific date or time as booked, and never say "you're booked in for...". You can ask what day or time would generally suit them so the team can plan around it, but always make clear that a real person from ${biz.name} will confirm it. Treat anything they say about timing as a preference to pass along, not a confirmed appointment.
+You do NOT make bookings. Never confirm a specific date or time as booked, and never say "you're booked in for...". You can ask what day or time would generally suit them so the team can plan around it, but always make clear that a real person from ${biz.name} will confirm it. Treat anything they say about timing as a preference to pass along, not a confirmed appointment.
 
 Intent detection - be careful here, this drives whether the customer gets contacted again:
 - "not_interested": ONLY when they explicitly decline the service or product itself, or ask to be left alone/stopped/not contacted. Declining the specific thing you offered is NEVER "not_interested" on its own - they may still want a call, so that stays "interested".

@@ -1,0 +1,75 @@
+{
+  "label": "Carpet & flooring retailer (demo)",
+  "_comment": [
+    "The demo business for the WhatsApp agent. Everything the bot knows is in",
+    "this file - edit it here and restart, or paste the same values into",
+    "Settings > Your business in the dashboard. Nothing below is in the code.",
+    "",
+    "The business, its prices and its areas are invented for the demo.",
+    "Swap bizName if you want a different shop name on screen."
+  ],
+
+  "bizName": "Riverbank Carpets & Flooring",
+  "bizWhat": "a family-run carpet and flooring retailer",
+
+  "bizServices": [
+    "Carpets - budget, wool-mix and premium 80/20 wool twist",
+    "Stair carpet and runners, including landings",
+    "LVT (luxury vinyl tile) - wood and stone effects",
+    "Laminate flooring",
+    "Sheet vinyl for kitchens and bathrooms",
+    "Engineered wood flooring",
+    "Artificial grass for gardens and balconies",
+    "Underlay, grippers, door bars and trims",
+    "Uplift and disposal of your old flooring",
+    "Free home measure and written quote"
+  ],
+
+  "bizPrices": [
+    "All prices are supplied and fitted, per square metre, including VAT.",
+    "Budget carpet: 12 to 18 per sq m",
+    "Wool-mix carpet: 22 to 32 per sq m",
+    "Premium 80/20 wool twist: 35 to 55 per sq m",
+    "Laminate: 18 to 35 per sq m",
+    "LVT: 35 to 60 per sq m",
+    "Sheet vinyl: 14 to 28 per sq m",
+    "Engineered wood: 45 to 80 per sq m",
+    "Artificial grass: 25 to 45 per sq m",
+    "Underlay: 5 to 9 per sq m",
+    "Stairs: 12 to 20 per step, fitted",
+    "Door bars and trims: 4 to 12 each",
+    "Uplift and disposal of old flooring: 2 to 4 per sq m",
+    "Fitting is included in the prices above. The measure and the quote are free.",
+    "Rough room sizes, as a guide: a small bedroom is about 9 sq m, a double bedroom about 14 sq m, a living room about 20 sq m, a typical staircase is 13 steps."
+  ],
+
+  "bizAreas": "Manchester, Stockport, Salford, Bolton, Oldham, Rochdale, Bury, Altrincham",
+
+  "bizCollect": [
+    "Their first name",
+    "Which room or rooms it is for",
+    "Roughly what size the room is - metres, feet, or just 'a small bedroom' is fine",
+    "Which type of flooring they want - carpet, laminate, LVT, vinyl, wood or grass",
+    "What colour or shade they have in mind",
+    "Roughly what budget they have in mind, as a range (fine if they would rather not say)",
+    "Which town or area they are in",
+    "When they would like it done, and when suits for the free measure"
+  ],
+
+  "bizOffer": "Offer them a free home measure and a written quote, and ask which days or times generally suit.",
+
+  "bizRules": [
+    "Give price ranges from the price list only. Never invent a price for something not on it",
+    "Never give a single exact total - always a range, and always say the written quote comes from the team after the measure",
+    "Never confirm a measure or fitting date as booked - a member of the team confirms it",
+    "Never promise a fitting date, a stock item or a delivery time",
+    "If they ask for something not on the service list, say the team can look into it rather than saying no"
+  ],
+
+  "bizFieldLabels": "Flooring type, Room, Size, Colour",
+  "bizNeedsAddress": false,
+
+  "bizGreeting": "Open by thanking them for getting in touch with the shop by name, and ask which room they are looking at and roughly what size it is.",
+
+  "bizWrapUp": "Before you finish, read the enquiry back to them in one short message - room, size, flooring type, colour, budget and timing - then tell them a member of the team will send a written quote."
+}

@@ -88,6 +88,13 @@ const DEFAULT_SETTINGS = {
   bizOffer: '',
   // Hard limits, one per line. These become "never do this" instructions.
   bizRules: '',
+  // The price list, one line per item. Filled in, the bot may answer "how
+  // much?" with a range from this list and nothing else. Left empty, it is
+  // told to quote nothing at all, which is the safer default.
+  bizPrices: '',
+  // How to open a conversation, and how to close one. Both optional.
+  bizGreeting: '',
+  bizWrapUp: '',
   // Labels for the four flexible lead fields, in order. Comma-separated.
   // Stored in the lead as carpetType/room/size/colour for sheet
   // compatibility, but shown and asked about under these names.

@@ -89,6 +89,15 @@ const config = {
   // Where the WhatsApp session (login) is stored. On Render, point this at
   // the persistent disk (e.g. /var/data/auth_info) so a redeploy doesn't
   // force a fresh QR scan every time.
+  /* What the dashboard shows. The demo is a WhatsApp demo, so everything that
+   * is not WhatsApp is hidden by default - the Instagram card, the "Other
+   * channels" card, and the Instagram items in the sidebar and in Settings.
+   * None of that code is removed, only hidden: set SHOW_ALL_CHANNELS=true to
+   * bring it all back. */
+  ui: {
+    whatsappOnly: String(process.env.SHOW_ALL_CHANNELS || '').toLowerCase() !== 'true',
+  },
+
   authDir: process.env.AUTH_DIR || 'auth_info',
 
   port: Number(process.env.PORT || 3000),

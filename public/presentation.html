@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LeadDesk</title>
+<meta name="description" content="An AI agent that answers WhatsApp around the clock, qualifies the enquiry and hands your team a ready lead.">
+<meta name="theme-color" content="#16302b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  /* The dashboard's dark rail, taken full screen - same ink, same typeface,
+     so the page and the product read as one thing. */
+  :root {
+    --ink: #16302b;
+    --ink-deep: #102420;
+    --ink-well: #0d1e1b;
+    --paper: #eef1f0;
+    --mute: #a3bcb5;
+    --mute-dim: #7f9a93;
+    --live: #0b7d5a;
+    --glow: #45c795;
+    --rule: rgba(207, 219, 215, 0.13);
+    --rule-soft: rgba(207, 219, 215, 0.07);
+    --gutter: 16px;
+    --max: 1080px;
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    overflow-x: hidden;
+    background: var(--ink);
+    color: var(--mute);
+    font-family: 'Public Sans', system-ui, -apple-system, sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+
+  .wrap { width: 100%; max-width: var(--max); margin: 0 auto; padding: 0 var(--gutter); }
+
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--glow); outline-offset: 3px; border-radius: 4px; }
+
+  h1, h2, h3 { color: var(--paper); margin: 0; letter-spacing: -0.02em; line-height: 1.12; }
+
+  /* ---------------- Masthead ---------------- */
+
+  .mast { padding: 26px 0 0; }
+  .word {
+    display: inline-flex; align-items: center; gap: 9px;
+    color: var(--paper); font-weight: 700; font-size: 17px; letter-spacing: -0.01em;
+  }
+  /* The same live beacon the dashboard shows when the agent is running. */
+  .beacon {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--glow); box-shadow: 0 0 0 4px rgba(69, 199, 143, 0.15);
+  }
+
+  /* ---------------- Hero ---------------- */
+
+  .hero { padding: 54px 0 62px; }
+
+  .hero h1 {
+    font-size: clamp(33px, 7.4vw, 62px);
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    max-width: 17ch;
+  }
+  .hero h1 .turn { color: var(--glow); display: block; }
+
+  .hero p {
+    margin: 22px 0 0;
+    font-size: clamp(16.5px, 2.1vw, 19.5px);
+    line-height: 1.55;
+    max-width: 54ch;
+    color: var(--mute);
+  }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 30px; padding: 0; list-style: none; }
+  .chips li {
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    padding: 7px 15px;
+    font-size: 14px;
+    color: var(--mute);
+    background: var(--ink-deep);
+  }
+
+  /* One orchestrated entrance, on the hero only. */
+  .rise { animation: rise 0.62s cubic-bezier(.2, .7, .3, 1) both; }
+  .rise:nth-child(1) { animation-delay: 0.02s; }
+  .rise:nth-child(2) { animation-delay: 0.12s; }
+  .rise:nth-child(3) { animation-delay: 0.21s; }
+  @keyframes rise { from { opacity: 0; transform: translateY(13px); } to { opacity: 1; transform: none; } }
+
+  /* ---------------- Sections ---------------- */
+
+  section { border-top: 1px solid var(--rule-soft); padding: 58px 0; }
+
+  .head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 34px; }
+  .idx {
+    font-size: 13px; font-weight: 700; color: var(--live);
+    font-variant-numeric: tabular-nums; flex: none;
+    padding-top: 2px;
+  }
+  .head h2 { font-size: clamp(23px, 3.6vw, 31px); font-weight: 700; }
+
+  /* -------- 01: what it handles (a set, so no numbers) -------- */
+
+  .grid { display: grid; gap: 1px; background: var(--rule-soft); border: 1px solid var(--rule-soft); border-radius: 12px; overflow: hidden; }
+  .grid article { background: var(--ink-deep); padding: 24px 22px; }
+  .grid h3 { font-size: 16.5px; font-weight: 700; margin-bottom: 7px; }
+  .grid p { margin: 0; font-size: 15px; line-height: 1.55; color: var(--mute); }
+  @media (min-width: 620px) { .grid { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 900px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+
+  /* -------- 02: what it does (a real sequence) -------- */
+
+  .steps { list-style: none; margin: 0; padding: 0; }
+  .steps li { display: flex; gap: 20px; padding: 24px 0; border-top: 1px solid var(--rule-soft); }
+  .steps li:first-child { border-top: 0; padding-top: 0; }
+  .steps .n {
+    flex: none; width: 2.1ch;
+    font-size: clamp(26px, 4.4vw, 36px); font-weight: 700;
+    line-height: 1; letter-spacing: -0.04em;
+    color: rgba(207, 219, 215, 0.17);
+    font-variant-numeric: tabular-nums;
+  }
+  .steps h3 { font-size: 17px; font-weight: 700; margin-bottom: 5px; }
+  .steps p { margin: 0; font-size: 15.5px; color: var(--mute); }
+
+  /* -------- 03: how it works -------- */
+
+  .flow { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+  @media (min-width: 820px) { .flow { grid-template-columns: repeat(3, 1fr); gap: 16px; } }
+  .flow li {
+    background: var(--ink-deep); border: 1px solid var(--rule-soft);
+    border-radius: 12px; padding: 24px 22px;
+  }
+  .flow .n {
+    display: inline-grid; place-items: center;
+    width: 27px; height: 27px; border-radius: 50%;
+    border: 1px solid rgba(69, 199, 143, 0.4); color: var(--glow);
+    font-size: 13px; font-weight: 700; margin-bottom: 14px;
+  }
+  .flow h3 { font-size: 16.5px; font-weight: 700; margin-bottom: 7px; }
+  .flow p { margin: 0; font-size: 15px; color: var(--mute); }
+
+  .suits { margin-top: 30px; padding-top: 24px; border-top: 1px solid var(--rule-soft); }
+  .suits h3 { font-size: 14px; font-weight: 700; color: var(--mute-dim); margin-bottom: 13px; }
+  .suits ul { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0; padding: 0; }
+  .suits li { border: 1px solid var(--rule); border-radius: 999px; padding: 7px 15px; font-size: 14px; }
+
+  /* -------- 04: before and after -------- */
+
+  .compare { display: grid; gap: 14px; }
+  @media (min-width: 760px) { .compare { grid-template-columns: 1fr 1fr; gap: 18px; } }
+  .compare > div { border-radius: 12px; padding: 26px 24px; border: 1px solid var(--rule-soft); }
+  .before { background: var(--ink-well); }
+  .after { background: var(--ink-deep); border-color: rgba(69, 199, 143, 0.26); }
+  .compare h3 { font-size: 15px; font-weight: 700; margin-bottom: 16px; }
+  .before h3 { color: var(--mute-dim); }
+  .after h3 { color: var(--glow); }
+  .compare ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  .compare li { display: flex; gap: 11px; font-size: 15.5px; line-height: 1.5; }
+  .compare .mark { flex: none; width: 15px; text-align: center; font-weight: 700; }
+  .before .mark { color: var(--mute-dim); }
+  .after .mark { color: var(--glow); }
+  .before li { color: var(--mute-dim); }
+  .after li { color: var(--paper); }
+
+  /* -------- the demo: the one loud thing on the page -------- */
+
+  .demo { border-top: 1px solid var(--rule); padding: 62px 0 76px; }
+  .demo-box {
+    background: linear-gradient(168deg, #17453a 0%, var(--ink-deep) 72%);
+    border: 1px solid rgba(69, 199, 143, 0.3);
+    border-radius: 16px;
+    padding: clamp(28px, 5vw, 46px);
+  }
+  .demo h2 { font-size: clamp(26px, 4.6vw, 38px); font-weight: 700; letter-spacing: -0.03em; }
+  .demo .lede { margin: 14px 0 0; font-size: clamp(16px, 2vw, 18px); max-width: 46ch; color: var(--paper); }
+
+  .ask { margin: 28px 0 30px; display: flex; gap: 15px; align-items: flex-start; }
+  .ask .n { flex: none; font-size: 13px; font-weight: 700; color: var(--glow); padding-top: 3px; font-variant-numeric: tabular-nums; }
+  .ask b { color: var(--paper); font-weight: 700; display: block; font-size: 15.5px; }
+  .ask span { font-size: 15.5px; color: var(--mute); }
+
+  .cta {
+    display: inline-flex; align-items: center; gap: 11px;
+    background: var(--glow); color: #0a2520;
+    font-weight: 700; font-size: 16.5px;
+    text-decoration: none;
+    padding: 15px 26px; border-radius: 11px;
+    transition: transform 0.14s ease, background 0.14s ease;
+  }
+  .cta:hover { background: #5ad6a1; transform: translateY(-1px); }
+  .cta svg { width: 20px; height: 20px; flex: none; }
+  .cta-note { margin: 13px 0 0; font-size: 14px; color: var(--mute); }
+
+  footer { border-top: 1px solid var(--rule-soft); padding: 26px 0 40px; font-size: 13.5px; color: var(--mute-dim); }
+</style>
+</head>
+<body>
+
+<header class="mast">
+  <div class="wrap"><span class="word"><span class="beacon" aria-hidden="true"></span>LeadDesk</span></div>
+</header>
+
+<main>
+  <div class="wrap">
+    <div class="hero">
+      <h1 class="rise">Reply to every WhatsApp message. <span class="turn">Turn it into a lead.</span></h1>
+      <p class="rise">Your AI agent answers WhatsApp 24/7, asks the right questions, qualifies the enquiry and hands your team a ready lead.</p>
+      <ul class="chips rise">
+        <li>Available 24/7</li>
+        <li>Answers instantly</li>
+        <li>Qualifies the enquiry</li>
+        <li>Books follow-ups</li>
+        <li>Handles many chats at once</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <section aria-labelledby="s1">
+      <div class="head"><span class="idx">01</span><h2 id="s1">What the agent handles</h2></div>
+      <div class="grid">
+        <article>
+          <h3>Works after hours</h3>
+          <p>Covers evenings, weekends and busy periods without adding staff.</p>
+        </article>
+        <article>
+          <h3>Replies in seconds</h3>
+          <p>Every message gets an answer immediately. No customer left waiting.</p>
+        </article>
+        <article>
+          <h3>Asks the right questions</h3>
+          <p>Collects what you need to quote: product, size, budget, location, timing.</p>
+        </article>
+        <article>
+          <h3>Train your agent</h3>
+          <p>Teach it your services, prices and answers, and keep improving it as you learn what customers ask.</p>
+        </article>
+        <article>
+          <h3>Chases the ones who go quiet</h3>
+          <p>Automatic follow-up on enquiries that stop replying, so nothing goes cold.</p>
+        </article>
+        <article>
+          <h3>Asks for reviews</h3>
+          <p>After the job, it requests a Google review from happy customers.</p>
+        </article>
+      </div>
+    </section>
+
+    <section aria-labelledby="s2">
+      <div class="head"><span class="idx">02</span><h2 id="s2">What it does</h2></div>
+      <ol class="steps">
+        <li>
+          <span class="n" aria-hidden="true">01</span>
+          <div>
+            <h3>Answers the first message</h3>
+            <p>Day or night, ten chats at once. No queue, no missed enquiry.</p>
+          </div>
+        </li>
+        <li>
+          <span class="n" aria-hidden="true">02</span>
+          <div>
+            <h3>Qualifies the enquiry</h3>
+            <p>Asks your questions in a normal conversation and fills in the details.</p>
+          </div>
+        </li>
+        <li>
+          <span class="n" aria-hidden="true">03</span>
+          <div>
+            <h3>Hands over to a human</h3>
+            <p>When it needs a person, it flags the chat and your team takes over in the same window.</p>
+          </div>
+        </li>
+        <li>
+          <span class="n" aria-hidden="true">04</span>
+          <div>
+            <h3>Follows up</h3>
+            <p>Chases silent enquiries, reminds customers, and asks for a review afterwards.</p>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section aria-labelledby="s3">
+      <div class="head"><span class="idx">03</span><h2 id="s3">How the agent works</h2></div>
+      <ol class="flow">
+        <li>
+          <span class="n" aria-hidden="true">1</span>
+          <h3>Share your questions and answers</h3>
+          <p>Tell us what customers ask and how you answer. Send your existing scripts or price list.</p>
+        </li>
+        <li>
+          <span class="n" aria-hidden="true">2</span>
+          <h3>We set it up for you</h3>
+          <p>We connect your WhatsApp number and your sheet or CRM. Nothing technical for you to do.</p>
+        </li>
+        <li>
+          <span class="n" aria-hidden="true">3</span>
+          <h3>You get leads, not messages</h3>
+          <p>Every enquiry lands in your dashboard with the details filled in, ready to quote.</p>
+        </li>
+      </ol>
+
+      <div class="suits">
+        <h3>Who it suits</h3>
+        <ul>
+          <li>Carpet and flooring retailers</li>
+          <li>Clinics and salons</li>
+          <li>Property and estate agents</li>
+          <li>Trades and home services</li>
+        </ul>
+      </div>
+    </section>
+
+    <section aria-labelledby="s4">
+      <div class="head"><span class="idx">04</span><h2 id="s4">Before and after</h2></div>
+      <div class="compare">
+        <div class="before">
+          <h3>Without the agent</h3>
+          <ul>
+            <li><span class="mark" aria-hidden="true">&times;</span>Messages answered hours later</li>
+            <li><span class="mark" aria-hidden="true">&times;</span>Same questions typed out again and again</li>
+            <li><span class="mark" aria-hidden="true">&times;</span>Enquiries go cold</li>
+            <li><span class="mark" aria-hidden="true">&times;</span>Leads scattered across phones</li>
+          </ul>
+        </div>
+        <div class="after">
+          <h3>With the agent</h3>
+          <ul>
+            <li><span class="mark" aria-hidden="true">&check;</span>Every message answered in seconds</li>
+            <li><span class="mark" aria-hidden="true">&check;</span>Qualified leads with the details already collected</li>
+            <li><span class="mark" aria-hidden="true">&check;</span>Automatic follow-up and review requests</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="demo">
+    <div class="wrap">
+      <div class="demo-box">
+        <h2>Try it now</h2>
+        <p class="lede">Message the number from any phone and talk to it like a customer would.</p>
+
+        <div class="ask">
+          <span class="n" aria-hidden="true">01</span>
+          <div>
+            <b>Carpet retailer</b>
+            <span>Ask for a price, give your room size, ask about fitting.</span>
+          </div>
+        </div>
+
+        <a class="cta" href="https://wa.me/923165183145" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20.5l1.7-5.2A8.5 8.5 0 1 1 21 11.5z"/></svg>
+          Message on WhatsApp
+        </a>
+        <p class="cta-note">+92 316 5183145</p>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">LeadDesk</div>
+</footer>
+
+</body>
+</html>

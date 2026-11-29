@@ -16,8 +16,52 @@
  * still line up. Only their labels change.
  */
 
+const fs = require('fs');
+const path = require('path');
 const config = require('./config');
 const store = require('./store');
+
+/** Where the editable business seeds live. One .json per business. */
+const SEED_DIR = path.join(__dirname, '..', 'seed');
+
+/**
+ * Turn a seed file into plain settings.
+ *
+ * Seeds are written with arrays, because a list of services reads better as a
+ * list than as one line with \n in it. Settings store those same lists as
+ * newline-separated text, so arrays are joined here. Keys starting with "_"
+ * are notes to whoever edits the file and never reach the bot.
+ */
+function seedToSettings(seed) {
+  const out = {};
+  for (const [key, value] of Object.entries(seed)) {
+    if (key.startsWith('_') || key === 'label') continue;
+    out[key] = Array.isArray(value) ? value.join('\n') : value;
+  }
+  return out;
+}
+
+/** Every seed in seed/, keyed by filename. Unreadable files are skipped. */
+function loadSeeds() {
+  const seeds = {};
+  let names = [];
+  try {
+    names = fs.readdirSync(SEED_DIR).filter((f) => f.endsWith('.json'));
+  } catch (err) {
+    return seeds; // no seed folder is fine - the built-in presets still work
+  }
+  for (const file of names) {
+    try {
+      const raw = JSON.parse(fs.readFileSync(path.join(SEED_DIR, file), 'utf8'));
+      const key = file.replace(/\.json$/, '');
+      seeds[key] = { label: raw.label || key, ...seedToSettings(raw) };
+    } catch (err) {
+      // A seed with a typo in it must not stop the bot booting.
+      console.error(`[business] Could not read seed ${file}: ${err.message}`);
+    }
+  }
+  return seeds;
+}
 
 /** Storage keys for the four flexible fields, in label order. */
 const FIELD_KEYS = ['carpetType', 'room', 'size', 'colour'];
@@ -77,39 +121,6 @@ const PRESETS = {
     bizNeedsAddress: false,
   },
 
-  flooring: {
-    label: 'Flooring / carpet shop',
-    bizName: 'KSC Carpets',
-    bizWhat: 'a family-run flooring retailer',
-    bizServices: [
-      'Carpets - wool & synthetic, stair runners, bedrooms',
-      'LVT Flooring - luxury vinyl tile, wood & stone effects',
-      'Laminate - hard-wearing, easy to live with',
-      'Vinyl - sheet vinyl for kitchens & bathrooms',
-      'Astroturf - artificial grass, gardens & play areas',
-      'Commercial Flooring - offices, retail, hospitality contracts',
-      'Underlay & Accessories - grippers, thresholds, premium underlay',
-      'Screeding & Sub-floor Preparation',
-      'Safety & Anti-Slip flooring - healthcare, education, care homes',
-    ].join('\n'),
-    bizAreas: 'Swansea, Bridgend, Carmarthen, Cardiff, Neath, Port Talbot, Llanelli, Pontypridd, Merthyr Tydfil',
-    bizCollect: [
-      'Their first name',
-      'What kind of flooring they want, and which room',
-      'Roughly what size the room is',
-      'What colour they are interested in',
-      'Roughly what budget they have in mind (fine if they would rather not say)',
-    ].join('\n'),
-    bizOffer: 'Offer a free measure and quote visit, and ask what day or time would generally suit them.',
-    bizRules: [
-      'Never quote a price yourself',
-      'Never confirm a visit as booked - a member of the team confirms it',
-      'Never invent stock or availability',
-    ].join('\n'),
-    bizFieldLabels: 'Flooring type, Room, Size, Colour',
-    bizNeedsAddress: true,
-  },
-
   generic: {
     label: 'General business (start blank)',
     bizName: '',
@@ -129,7 +140,39 @@ const PRESETS = {
     bizFieldLabels: 'Interest, Details, Amount, Preference',
     bizNeedsAddress: false,
   },
+
+  // Anything in seed/ joins the list, so dropping in a .json file is enough
+  // to add a business - no code change, and it shows up in the dashboard.
+  ...loadSeeds(),
 };
+
+/**
+ * Put a profile in place at boot when nobody has set one yet.
+ *
+ * Without this a fresh deploy answers as "the business" with no services and
+ * no prices until someone opens Settings - which is exactly when a demo gets
+ * shown to someone. Set DEMO_PROFILE to a seed name (e.g. carpet-retailer) to
+ * have that one applied. An already-customised profile is never overwritten,
+ * so this can never undo a change made from the dashboard.
+ *
+ * @returns {string|null} the profile applied, or null if nothing was done.
+ */
+function applyStartupProfile() {
+  const wanted = (process.env.DEMO_PROFILE || '').trim();
+  if (!wanted) return null;
+  if (isCustomised()) return null;
+
+  const preset = PRESETS[wanted];
+  if (!preset) {
+    console.error(`[business] DEMO_PROFILE="${wanted}" does not match any seed or preset.`);
+    return null;
+  }
+
+  const settings = { ...preset };
+  delete settings.label;
+  store.updateSettings(settings);
+  return wanted;
+}
 
 /**
  * The profile the bot should use right now: settings first, env second.
@@ -137,6 +180,7 @@ const PRESETS = {
  *   name: string, what: string, services: string[], areas: string[],
  *   address: string, phone: string, website: string,
  *   collect: string[], offer: string, rules: string[],
+ *   prices: string[], greeting: string, wrapUp: string,
  *   fieldLabels: string[], fields: {key: string, label: string}[],
  *   needsAddress: boolean
  * }}
@@ -172,6 +216,11 @@ function profile() {
     collect: lines(s.bizCollect),
     offer: (s.bizOffer || '').trim(),
     rules: lines(s.bizRules),
+    // A business with a price list lets the bot answer "how much?" with a
+    // range. With none, the bot is told to quote nothing at all.
+    prices: lines(s.bizPrices),
+    greeting: (s.bizGreeting || '').trim(),
+    wrapUp: (s.bizWrapUp || '').trim(),
     fieldLabels,
     fields: FIELD_KEYS.map((key, i) => ({ key, label: fieldLabels[i] })),
     needsAddress: s.bizNeedsAddress !== false,
@@ -184,4 +233,11 @@ function isCustomised() {
   return Boolean(s.bizName || s.bizWhat || s.bizServices || s.bizCollect);
 }
 
-module.exports = { profile, isCustomised, PRESETS, FIELD_KEYS, DEFAULT_FIELD_LABELS };
+module.exports = {
+  profile,
+  isCustomised,
+  applyStartupProfile,
+  PRESETS,
+  FIELD_KEYS,
+  DEFAULT_FIELD_LABELS,
+};

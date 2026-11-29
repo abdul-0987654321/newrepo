@@ -19,12 +19,27 @@ services:
         sync: false
       - key: DASHBOARD_PASSWORD
         sync: false
+      # The business the bot answers as. Normally left to the profile in
+      # Settings (or DEMO_PROFILE below), which overrides all three of these.
       - key: BUSINESS_NAME
-        value: KSC Carpets
+        sync: false
       - key: BUSINESS_GOOGLE_REVIEW_LINK
         sync: false
       - key: BUSINESS_WEBSITE
-        value: https://www.ksc-carpets.com
+        sync: false
+      # Fills the business profile on first boot if nobody has set one, using
+      # a file from seed/. Never overwrites a profile saved from the dashboard.
+      - key: DEMO_PROFILE
+        value: carpet-retailer
+      # Everything that is not WhatsApp is hidden in the dashboard. Set this
+      # to true to bring Instagram and the other channels back.
+      - key: SHOW_ALL_CHANNELS
+        value: "false"
+      # Stops the free plan sleeping: the app pings its own /health. Render
+      # sets RENDER_EXTERNAL_URL itself, so there is nothing to fill in.
+      # KEEPALIVE=off turns it off; KEEPALIVE_SECONDS changes the interval.
+      - key: KEEPALIVE_SECONDS
+        value: "240"
       - key: DATA_DIR
         value: /var/data
       - key: AUTH_DIR
