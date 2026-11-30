@@ -132,8 +132,20 @@ async function main() {
 
   /* ------------------------- Leads / chats / settings ------------------------- */
 
+  /**
+   * Leads from channels that are switched off are left in place but not
+   * listed - otherwise a WhatsApp-only dashboard still shows a table full of
+   * "Instagram user 4247" rows from before the channel was hidden. The data
+   * is untouched, so turning the channel back on brings them straight back.
+   */
+  const visibleChannelsOnly = (leads) => (
+    config.ui.whatsappOnly
+      ? leads.filter((l) => !String(l.phone || '').startsWith('ig:'))
+      : leads
+  );
+
   app.get('/api/leads', requireDashboardAuth, (req, res) => {
-    res.json(store.getAllLeads());
+    res.json(visibleChannelsOnly(store.getAllLeads()));
   });
 
   app.get('/api/settings', requireDashboardAuth, (req, res) => {
@@ -166,7 +178,7 @@ async function main() {
   });
 
   app.get('/api/chats', requireDashboardAuth, (req, res) => {
-    res.json(store.getChats());
+    res.json(visibleChannelsOnly(store.getChats()));
   });
 
   // Opening a conversation here counts as having read it. Instagram's own

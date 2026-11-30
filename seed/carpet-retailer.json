@@ -45,15 +45,13 @@
 
   "bizAreas": "Manchester, Stockport, Salford, Bolton, Oldham, Rochdale, Bury, Altrincham",
 
+  "_collect_note": "One line per message. Pairs are deliberate - ask both halves of a line together, then stop.",
   "bizCollect": [
-    "Their first name",
-    "Which room or rooms it is for",
-    "Roughly what size the room is - metres, feet, or just 'a small bedroom' is fine",
-    "Which type of flooring they want - carpet, laminate, LVT, vinyl, wood or grass",
-    "What colour or shade they have in mind",
-    "Roughly what budget they have in mind, as a range (fine if they would rather not say)",
-    "Which town or area they are in",
-    "When they would like it done, and when suits for the free measure"
+    "Which room it is for, and roughly what size - metres, feet, or just 'a small bedroom' is fine",
+    "Which type of flooring they want, and what colour or shade",
+    "Roughly what budget they have in mind, as a range - fine if they would rather not say",
+    "Which town they are in, and when they would like it done",
+    "Their name"
   ],
 
   "bizOffer": "Offer them a free home measure and a written quote, and ask which days or times generally suit.",
@@ -69,7 +67,7 @@
   "bizFieldLabels": "Flooring type, Room, Size, Colour",
   "bizNeedsAddress": false,
 
-  "bizGreeting": "Open by thanking them for getting in touch with the shop by name, and ask which room they are looking at and roughly what size it is.",
+  "bizGreeting": "Open with one short line naming the shop, then ask which room it is for. Nothing else in that first message.",
 
-  "bizWrapUp": "Before you finish, read the enquiry back to them in one short message - room, size, flooring type, colour, budget and timing - then tell them a member of the team will send a written quote."
+  "bizWrapUp": "To finish, confirm the enquiry in one short line - the room and the flooring type, not every detail - and say the team will send a written quote. Keep it under 25 words."
 }

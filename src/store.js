@@ -197,11 +197,53 @@ function normalizeLead(raw) {
   for (const [k, v] of Object.entries(lead)) {
     if (v === null || v === undefined) lead[k] = '';
   }
+  // A Google Sheet cell cannot hold a real null - it comes back as the text
+  // "null", which is a non-empty string, so every "is this filled in?" check
+  // passes and the dashboard prints the word null where a name should be.
+  // Caught here so one round-trip through the Sheet cannot poison a lead.
+  for (const [k, v] of Object.entries(lead)) {
+    if (typeof v === 'string' && isNullish(v)) lead[k] = '';
+  }
   return lead;
 }
 
+/** Text that means "no value" rather than being one. */
+function isNullish(value) {
+  const v = String(value).trim().toLowerCase();
+  return v === '' || v === 'null' || v === 'undefined' || v === 'nan' || v === 'none';
+}
+
+/**
+ * Strip no-value fields before they are stored.
+ *
+ * The model returns null for anything the customer has not mentioned, and
+ * those nulls used to be written straight through to the Sheet, which turned
+ * them into the text "null" on the way back. Dropping them here means an
+ * absent field stays absent instead of overwriting something already known.
+ */
+function cleanFields(fields) {
+  const out = {};
+  for (const [k, v] of Object.entries(fields || {})) {
+    if (v === null || v === undefined) continue;
+    if (typeof v === 'string' && isNullish(v)) continue;
+    out[k] = v;
+  }
+  return out;
+}
+
 function loadLeads() {
-  if (!leadsCache) leadsCache = readJson(PATHS.leads, {}); // { [phone]: leadObject }
+  if (!leadsCache) {
+    // { [phone]: leadObject }. Normalised on the way in, once, so leads saved
+    // before the "null" text was being stripped are cleaned up on first read
+    // rather than sitting there showing the word null until something edits
+    // them. Nothing is written back here - the next save persists it.
+    const raw = readJson(PATHS.leads, {});
+    leadsCache = {};
+    for (const [phone, lead] of Object.entries(raw)) {
+      if (!lead) continue;
+      leadsCache[phone] = normalizeLead({ ...lead, phone });
+    }
+  }
   return leadsCache;
 }
 
@@ -216,7 +258,7 @@ function getLead(phone) {
 function upsertLead(phone, fields) {
   const leads = loadLeads();
   const existing = leads[phone] || newLead(phone);
-  const updated = { ...existing, ...fields };
+  const updated = { ...existing, ...cleanFields(fields) };
   leads[phone] = updated;
   saveLeads();
   sheets.syncLead(updated); // fire-and-forget background mirror
@@ -235,7 +277,7 @@ function upsertLead(phone, fields) {
 async function upsertLeadAwaitSync(phone, fields) {
   const leads = loadLeads();
   const existing = leads[phone] || newLead(phone);
-  const updated = { ...existing, ...fields };
+  const updated = { ...existing, ...cleanFields(fields) };
   leads[phone] = updated;
   saveLeads();
   await sheets.syncLeadAwait(updated);

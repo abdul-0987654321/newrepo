@@ -46,6 +46,12 @@
   /* ---------------- Shell ---------------- */
 
   .shell { display: grid; grid-template-columns: var(--rail) 1fr; min-height: 100vh; }
+  /* A grid item defaults to min-width:auto, so main refused to shrink below
+     the width of the widest table and stretched the whole layout past the
+     screen. body's overflow-x:hidden then clipped the rest of the leads table
+     instead of letting it scroll. With this, main shrinks to the viewport and
+     .table-wrap does its own scrolling, as it was meant to. */
+  .shell > main { min-width: 0; }
 
   .rail {
     background: var(--ink);
@@ -912,8 +918,17 @@ function when(iso) {
 
 /** An "ig:" lead key is an Instagram thread; anything else is WhatsApp. */
 function channelOf(key) { return String(key).startsWith('ig:') ? 'instagram' : 'whatsapp'; }
+/* A value that is text but means nothing. A Google Sheet cell cannot hold a
+   real null, so an empty field can come back as the word "null" - which is a
+   non-empty string, and would otherwise be printed as if it were the answer. */
+function blank(v) {
+  if (v === null || v === undefined) return true;
+  const s = String(v).trim().toLowerCase();
+  return s === '' || s === 'null' || s === 'undefined' || s === 'nan';
+}
+
 function displayName(lead) {
-  if (lead.name) return lead.name;
+  if (!blank(lead.name)) return lead.name;
   return channelOf(lead.phone) === 'instagram'
     ? 'Instagram user ' + String(lead.phone).replace(/^ig:/, '').slice(-4)
     : String(lead.phone);
@@ -1324,12 +1339,12 @@ function renderLeads() {
       <tbody>${rows.map((l) => {
         const ch = channelOf(l.phone);
         // The four flexible fields, whatever the business profile calls them.
-        const wants = [l.carpetType, l.room, l.size, l.colour].filter(Boolean).join(' · ');
+        const wants = [l.carpetType, l.room, l.size, l.colour].filter((v) => !blank(v)).join(' · ');
         return `<tr>
           <td><b>${esc(displayName(l))}</b></td>
           <td><span class="pill ch-${ch}">${ch === 'instagram' ? 'Instagram' : 'WhatsApp'}</span></td>
           <td>${esc(wants) || '<span class="note">—</span>'}</td>
-          <td>${esc(l.contactNumber || (ch === 'whatsapp' ? l.phone : '')) || '<span class="note">—</span>'}</td>
+          <td>${esc((blank(l.contactNumber) ? '' : l.contactNumber) || (ch === 'whatsapp' ? l.phone : '')) || '<span class="note">—</span>'}</td>
           <td><span class="pill ${esc(l.status)}">${esc(String(l.status).replace('_', ' '))}</span></td>
           <td class="note">${when(l.createdAt)}</td>
           <td style="white-space:nowrap">
